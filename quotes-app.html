@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Luminary — Quotes Worth Keeping</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --cream: #F5F0E8;
+    --warm-white: #FAF7F2;
+    --ink: #1A1510;
+    --charcoal: #2D2820;
+    --brown: #5C4A32;
+    --gold: #C8913A;
+    --gold-light: #E8B865;
+    --rose: #C4705A;
+    --sage: #7A9E7E;
+    --muted: #9A8A78;
+    --border: rgba(92,74,50,0.15);
+    --card-bg: #FFFDF9;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    max-width: 430px;
+    margin: 0 auto;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* ── SCREENS ── */
+  .screen {
+    display: none;
+    min-height: 100vh;
+    animation: fadeIn 0.35s ease;
+  }
+  .screen.active { display: flex; flex-direction: column; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── NAV BAR ── */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--cream);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.5px;
+  }
+  .nav-logo span { color: var(--gold); }
+  .nav-actions { display: flex; gap: 16px; align-items: center; }
+  .nav-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--charcoal);
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    transition: background 0.2s;
+  }
+  .nav-btn:hover { background: var(--border); }
+
+  /* ── SEARCH BAR ── */
+  .search-container {
+    padding: 16px 20px 12px;
+    position: relative;
+  }
+  .search-input {
+    width: 100%;
+    background: var(--card-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 16px 12px 44px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .search-input::placeholder { color: var(--muted); }
+  .search-input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(200,145,58,0.12);
+  }
+  .search-icon {
+    position: absolute;
+    left: 36px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 17px;
+    pointer-events: none;
+  }
+
+  /* ── FILTER CHIPS ── */
+  .chips-scroll {
+    display: flex;
+    gap: 8px;
+    padding: 0 20px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .chips-scroll::-webkit-scrollbar { display: none; }
+  .chip {
+    flex-shrink: 0;
+    padding: 7px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    border: 1.5px solid var(--border);
+    background: var(--card-bg);
+    color: var(--brown);
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .chip.active {
+    background: var(--ink);
+    color: var(--cream);
+    border-color: var(--ink);
+  }
+  .chip:hover:not(.active) { border-color: var(--gold); color: var(--gold); }
+
+  /* ── SECTION LABEL ── */
+  .section-label {
+    padding: 4px 20px 10px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ── QUOTE CARDS ── */
+  .quotes-list { padding: 0 16px 100px; display: flex; flex-direction: column; gap: 14px; }
+
+  .quote-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 22px 20px 18px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .quote-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 18px 18px 0 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .quote-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(26,21,16,0.1); border-color: var(--gold-light); }
+  .quote-card:hover::before { opacity: 1; }
+  .quote-card.gold::before { background: linear-gradient(90deg, var(--gold), var(--gold-light)); }
+  .quote-card.rose::before { background: linear-gradient(90deg, var(--rose), #D4917A); }
+  .quote-card.sage::before { background: linear-gradient(90deg, var(--sage), #9BBF9F); }
+
+  .quote-mark {
+    font-family: 'Playfair Display', serif;
+    font-size: 48px;
+    line-height: 0.5;
+    color: var(--gold);
+    margin-bottom: 10px;
+    display: block;
+    opacity: 0.5;
+  }
+  .quote-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--charcoal);
+    font-style: italic;
+    margin-bottom: 14px;
+  }
+  .quote-footer { display: flex; justify-content: space-between; align-items: center; }
+  .quote-author { font-size: 13px; font-weight: 500; color: var(--brown); }
+  .quote-meta { display: flex; gap: 10px; align-items: center; }
+  .quote-tag {
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--cream);
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+  }
+  .fav-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 20px;
+    line-height: 1;
+    transition: transform 0.2s;
+    padding: 2px;
+  }
+  .fav-btn:hover { transform: scale(1.2); }
+  .fav-btn.active { filter: drop-shadow(0 0 4px rgba(200,145,58,0.5)); }
+
+  /* ── FEATURED / HERO CARD ── */
+  .featured-card {
+    margin: 0 16px 14px;
+    background: var(--ink);
+    border-radius: 22px;
+    padding: 28px 24px 22px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .featured-card:hover { transform: scale(1.01); }
+  .featured-card::after {
+    content: '';
+    position: absolute;
+    bottom: -30px; right: -30px;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(200,145,58,0.3), transparent);
+  }
+  .featured-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 600;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .featured-label::before { content: '✦'; font-size: 10px; }
+  .featured-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    line-height: 1.55;
+    color: var(--cream);
+    font-style: italic;
+    margin-bottom: 16px;
+  }
+  .featured-author { color: var(--gold-light); font-size: 14px; font-weight: 500; }
+  .featured-fav {
+    position: absolute;
+    top: 20px; right: 20px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    border-radius: 50%;
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 18px;
+    transition: background 0.2s;
+  }
+  .featured-fav:hover { background: rgba(255,255,255,0.2); }
+
+  /* ── AI RECOMMENDATION SCREEN ── */
+  .ai-hero {
+    margin: 16px 16px 0;
+    background: linear-gradient(135deg, var(--ink) 0%, #3D3025 100%);
+    border-radius: 22px;
+    padding: 24px 22px;
+    position: relative;
+    overflow: hidden;
+  }
+  .ai-hero::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(200,145,58,0.25), transparent 70%);
+  }
+  .ai-hero::after {
+    content: '';
+    position: absolute;
+    bottom: -30px; left: 20px;
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(122,158,126,0.2), transparent 70%);
+  }
+  .ai-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(200,145,58,0.2);
+    border: 1px solid rgba(200,145,58,0.4);
+    color: var(--gold-light);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+  .ai-hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 21px;
+    color: var(--cream);
+    line-height: 1.4;
+    margin-bottom: 8px;
+  }
+  .ai-hero-sub {
+    font-size: 13px;
+    color: rgba(245,240,232,0.6);
+    line-height: 1.5;
+    margin-bottom: 18px;
+  }
+  .ai-generate-btn {
+    background: var(--gold);
+    color: var(--ink);
+    border: none;
+    border-radius: 14px;
+    padding: 13px 22px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    justify-content: center;
+  }
+  .ai-generate-btn:hover { background: var(--gold-light); transform: translateY(-1px); }
+  .ai-generate-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  .ai-status {
+    margin: 16px 16px 0;
+    padding: 16px;
+    border-radius: 14px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    display: none;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--brown);
+  }
+  .ai-status.visible { display: flex; }
+  .ai-spinner {
+    width: 20px; height: 20px;
+    border: 2px solid var(--border);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .ai-insight {
+    margin: 14px 16px 0;
+    padding: 16px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(200,145,58,0.08), rgba(122,158,126,0.08));
+    border: 1px solid rgba(200,145,58,0.2);
+    display: none;
+  }
+  .ai-insight.visible { display: block; }
+  .ai-insight-label {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .ai-insight-text {
+    font-size: 14px;
+    color: var(--charcoal);
+    line-height: 1.6;
+    font-style: italic;
+    font-family: 'Playfair Display', serif;
+  }
+
+  .ai-recs-label {
+    padding: 18px 20px 10px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: none;
+  }
+  .ai-recs-label.visible { display: block; }
+
+  .ai-rec-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+    margin: 0 16px 12px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+    animation: fadeIn 0.4s ease both;
+  }
+  .ai-rec-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(26,21,16,0.1); }
+  .ai-rec-why {
+    font-size: 12px;
+    color: var(--gold);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .ai-rec-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--charcoal);
+    font-style: italic;
+    margin-bottom: 12px;
+  }
+  .ai-rec-footer { display: flex; justify-content: space-between; align-items: center; }
+  .ai-rec-author { font-size: 13px; font-weight: 500; color: var(--brown); }
+  .ai-rec-save {
+    background: none;
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--brown);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .ai-rec-save:hover { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+
+  .ai-needs-saves {
+    margin: 30px 20px;
+    text-align: center;
+    padding: 40px 20px;
+    background: var(--card-bg);
+    border-radius: 18px;
+    border: 1px dashed var(--border);
+  }
+  .ai-needs-saves-icon { font-size: 44px; margin-bottom: 14px; display: block; opacity: 0.5; }
+  .ai-needs-saves-title { font-family: 'Playfair Display', serif; font-size: 19px; font-style: italic; color: var(--charcoal); margin-bottom: 8px; }
+  .ai-needs-saves-sub { font-size: 14px; color: var(--muted); line-height: 1.5; }
+
+  /* ── BOTTOM TAB BAR ── */
+  .tab-bar {
+    position: fixed;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 430px;
+    background: rgba(245,240,232,0.95);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 8px 0 env(safe-area-inset-bottom, 8px);
+    z-index: 200;
+  }
+  .tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 0;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: var(--muted);
+    font-size: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    transition: color 0.2s;
+  }
+  .tab.active { color: var(--gold); }
+  .tab-icon { font-size: 22px; }
+
+  /* ── DETAIL SCREEN ── */
+  .detail-header {
+    padding: 20px 20px 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .back-btn {
+    background: var(--card-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 50%;
+    width: 38px; height: 38px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 18px;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .back-btn:hover { background: var(--border); }
+  .detail-content { padding: 40px 28px 120px; }
+  .detail-quote-mark {
+    font-family: 'Playfair Display', serif;
+    font-size: 80px;
+    line-height: 0.6;
+    color: var(--gold);
+    opacity: 0.3;
+    margin-bottom: 20px;
+    display: block;
+  }
+  .detail-quote-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    line-height: 1.65;
+    color: var(--charcoal);
+    font-style: italic;
+    margin-bottom: 30px;
+  }
+  .detail-divider { height: 1px; background: var(--border); margin-bottom: 24px; }
+  .detail-author-name {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .detail-author-desc { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+  .detail-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 32px; }
+  .detail-tag {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    background: var(--cream);
+    border: 1px solid var(--border);
+    color: var(--brown);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .detail-tag:hover { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+  .detail-actions { display: flex; gap: 12px; }
+  .action-btn {
+    flex: 1;
+    padding: 14px;
+    border-radius: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .action-btn.primary { background: var(--ink); color: var(--cream); }
+  .action-btn.primary:hover { background: var(--charcoal); }
+  .action-btn.secondary { background: var(--card-bg); color: var(--brown); border: 1.5px solid var(--border); }
+  .action-btn.secondary:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* ── FAVORITES SCREEN ── */
+  .fav-empty {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    text-align: center;
+    gap: 12px;
+  }
+  .fav-empty-icon { font-size: 56px; opacity: 0.4; }
+  .fav-empty-title { font-family: 'Playfair Display', serif; font-size: 22px; font-style: italic; color: var(--charcoal); }
+  .fav-empty-sub { font-size: 15px; color: var(--muted); line-height: 1.5; }
+
+  /* ── BROWSE SCREEN ── */
+  .browse-section { padding: 20px 20px 0; }
+  .browse-section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .author-list { display: flex; flex-direction: column; gap: 2px; }
+  .author-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .author-row:hover { opacity: 0.7; }
+  .author-name { font-size: 15px; font-weight: 500; color: var(--charcoal); }
+  .author-count { font-size: 13px; color: var(--muted); }
+  .subject-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-bottom: 20px; }
+  .subject-tile {
+    padding: 18px 16px;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .subject-tile:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.12); }
+  .subject-tile-icon { font-size: 26px; margin-bottom: 8px; display: block; }
+  .subject-tile-name { font-size: 14px; font-weight: 600; }
+  .subject-tile-count { font-size: 12px; opacity: 0.7; margin-top: 2px; }
+
+  /* Tile colors */
+  .tile-gold { background: linear-gradient(135deg, #E8B865, #C8913A); color: #1A1510; }
+  .tile-rose { background: linear-gradient(135deg, #D4917A, #C4705A); color: #FFF; }
+  .tile-sage { background: linear-gradient(135deg, #9BBF9F, #7A9E7E); color: #FFF; }
+  .tile-ink { background: linear-gradient(135deg, #4A4035, #2D2820); color: #F5F0E8; }
+  .tile-lavender { background: linear-gradient(135deg, #C4B5D4, #9E8AB0); color: #FFF; }
+  .tile-sky { background: linear-gradient(135deg, #8DC4D4, #5A9EBA); color: #FFF; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 90px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink);
+    color: var(--cream);
+    padding: 11px 20px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 500;
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 500;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* No results */
+  .no-results {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 17px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ── HOME SCREEN ── -->
+<div class="screen active" id="screen-home">
+  <div class="nav">
+    <div class="nav-logo">Lumi<span>nary</span></div>
+    <div class="nav-actions">
+      <button class="nav-btn" title="Notifications">🔔</button>
+    </div>
+  </div>
+
+  <div style="overflow-y: auto; flex: 1;">
+    <div class="search-container">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" type="text" id="home-search" placeholder="Search quotes, authors, topics…" oninput="filterQuotes()" />
+    </div>
+
+    <div class="chips-scroll" id="chips">
+      <div class="chip active" onclick="setChip(this,'all')">All</div>
+      <div class="chip" onclick="setChip(this,'wisdom')">Wisdom</div>
+      <div class="chip" onclick="setChip(this,'courage')">Courage</div>
+      <div class="chip" onclick="setChip(this,'love')">Love</div>
+      <div class="chip" onclick="setChip(this,'growth')">Growth</div>
+      <div class="chip" onclick="setChip(this,'resilience')">Resilience</div>
+      <div class="chip" onclick="setChip(this,'creativity')">Creativity</div>
+      <div class="chip" onclick="setChip(this,'peace')">Peace</div>
+    </div>
+
+    <div id="featured-area">
+      <div class="section-label">Quote of the Day</div>
+      <div class="featured-card gold" onclick="openDetail(0)">
+        <button class="featured-fav" onclick="event.stopPropagation(); toggleFav(0, this)">🤍</button>
+        <div class="featured-label">Daily Pick</div>
+        <div class="featured-text">"The purpose of life is not to be happy. It is to be useful, to be honorable, to be compassionate, to have it make some difference that you have lived."</div>
+        <div class="featured-author">— Ralph Waldo Emerson</div>
+      </div>
+    </div>
+
+    <div class="section-label" id="quotes-label">Recent Quotes</div>
+    <div class="quotes-list" id="quotes-list"></div>
+  </div>
+</div>
+
+<!-- ── DETAIL SCREEN ── -->
+<div class="screen" id="screen-detail">
+  <div class="detail-header">
+    <button class="back-btn" onclick="goBack()">←</button>
+    <div style="font-size:13px; color:var(--muted); letter-spacing:1px; text-transform:uppercase;">Quote</div>
+  </div>
+  <div class="detail-content" id="detail-content"></div>
+</div>
+
+<!-- ── FAVORITES SCREEN ── -->
+<div class="screen" id="screen-favorites">
+  <div class="nav">
+    <div class="nav-logo">My <span>Saves</span></div>
+  </div>
+  <div style="overflow-y: auto; flex: 1;" id="fav-body">
+    <!-- populated dynamically -->
+  </div>
+</div>
+
+<!-- ── BROWSE SCREEN ── -->
+<div class="screen" id="screen-browse">
+  <div class="nav">
+    <div class="nav-logo">Brow<span>se</span></div>
+  </div>
+  <div style="overflow-y: auto; flex: 1; padding-bottom: 100px;">
+    <div class="browse-section">
+      <div class="browse-section-title">Browse by Subject</div>
+      <div class="subject-grid" id="subject-grid">
+        <!-- populated dynamically -->
+      </div>
+    </div>
+
+    <div class="browse-section">
+      <div class="browse-section-title">Browse by Author</div>
+      <div class="author-list" id="author-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── AI RECOMMENDATIONS SCREEN ── -->
+<div class="screen" id="screen-ai">
+  <div class="nav">
+    <div class="nav-logo">For <span>You</span></div>
+  </div>
+  <div style="overflow-y: auto; flex: 1; padding-bottom: 100px;" id="ai-body">
+
+    <div class="ai-hero">
+      <div class="ai-badge">✦ AI Powered</div>
+      <div class="ai-hero-title">Your Personal Quote Curator</div>
+      <div class="ai-hero-sub">Claude analyzes your saved quotes to find what truly resonates with you — then surfaces new ones you're likely to love.</div>
+      <button class="ai-generate-btn" id="ai-btn" onclick="getRecommendations()">
+        ✨ Generate My Recommendations
+      </button>
+    </div>
+
+    <div class="ai-status" id="ai-status">
+      <div class="ai-spinner"></div>
+      <span id="ai-status-text">Analyzing your saved quotes…</span>
+    </div>
+
+    <div class="ai-insight" id="ai-insight">
+      <div class="ai-insight-label">✦ Claude's Take on Your Taste</div>
+      <div class="ai-insight-text" id="ai-insight-text"></div>
+    </div>
+
+    <div class="ai-recs-label" id="ai-recs-label">Recommended For You</div>
+    <div id="ai-recs-list"></div>
+
+    <div class="ai-needs-saves" id="ai-needs-saves" style="display:none;">
+      <span class="ai-needs-saves-icon">🔖</span>
+      <div class="ai-needs-saves-title">Save some quotes first</div>
+      <div class="ai-needs-saves-sub">Tap 🤍 on any quote in the Home tab to save it. Once you have at least one saved, Claude can find recommendations tailored to you.</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── TAB BAR ── -->
+<div class="tab-bar">
+  <button class="tab active" id="tab-home" onclick="switchTab('home')">
+    <span class="tab-icon">🏠</span>Home
+  </button>
+  <button class="tab" id="tab-browse" onclick="switchTab('browse')">
+    <span class="tab-icon">🔍</span>Browse
+  </button>
+  <button class="tab" id="tab-ai" onclick="switchTab('ai')">
+    <span class="tab-icon">✨</span>For You
+  </button>
+  <button class="tab" id="tab-favorites" onclick="switchTab('favorites')">
+    <span class="tab-icon">🔖</span>Saved
+  </button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const QUOTES_URL   = "/quotes.json";
+const SEARCH_LIMIT = 100;
+const VISIBLE_CAP  = 30;
+
+let allQuotes       = [];
+let totalCount      = 0;
+let currentFilter   = "all";
+let currentSearch   = "";
+let favorites       = new Set();
+let prevTab         = "home";
+
+async function initQuotes() {
+  showLoadingState(true);
+  try {
+    const res = await fetch(QUOTES_URL);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    allQuotes  = await res.json();
+    totalCount = allQuotes.length;
+    console.log(`Loaded ${totalCount.toLocaleString()} quotes`);
+  } catch (err) {
+    console.error("Failed to load quotes:", err);
+    showError();
+    return;
+  }
+  showLoadingState(false);
+  renderHomeQuotes();
+}
+
+function showLoadingState(loading) {
+  const list = document.getElementById("quotes-list");
+  if (!list) return;
+  if (loading) {
+    list.innerHTML = `
+      <div style="text-align:center;padding:60px 20px;color:var(--muted);">
+        <div style="font-size:32px;margin-bottom:12px;">⏳</div>
+        <div style="font-family:'Playfair Display',serif;font-style:italic;font-size:17px;">Loading your quote library…</div>
+      </div>`;
+  }
+}
+
+function showError() {
+  const list = document.getElementById("quotes-list");
+  if (!list) return;
+  list.innerHTML = `
+    <div style="text-align:center;padding:60px 20px;color:var(--muted);">
+      <div style="font-size:32px;margin-bottom:12px;">⚠️</div>
+      <div style="font-family:'Playfair Display',serif;font-style:italic;font-size:17px;margin-bottom:8px;">Couldn't load quotes</div>
+      <div style="font-size:14px;">Make sure quotes.json is in the same folder and the server is running.</div>
+    </div>`;
+}
+
+function getFilteredQuotes() {
+  let pool = currentSearch || currentFilter !== "all" ? allQuotes : allQuotes.slice(1);
+  if (currentFilter !== "all") pool = pool.filter(q => q.tags && q.tags.includes(currentFilter));
+  if (currentSearch) {
+    const s = currentSearch;
+    pool = pool.filter(q =>
+      q.text.toLowerCase().includes(s) ||
+      (q.author && q.author.toLowerCase().includes(s)) ||
+      (q.tags && q.tags.some(t => t.includes(s)))
+    );
+    return pool.slice(0, SEARCH_LIMIT);
+  }
+  return pool.slice(0, VISIBLE_CAP);
+}
+
+function renderHomeQuotes() {
+  const filtered = getFilteredQuotes();
+  const label = document.getElementById("quotes-label");
+  if (label) {
+    if (currentSearch) {
+      const total = allQuotes.filter(q =>
+        q.text.toLowerCase().includes(currentSearch) ||
+        (q.author && q.author.toLowerCase().includes(currentSearch))
+      ).length;
+      label.textContent = `${total.toLocaleString()} results for "${currentSearch}"`;
+    } else if (currentFilter !== "all") {
+      label.textContent = `${currentFilter.charAt(0).toUpperCase() + currentFilter.slice(1)} Quotes`;
+    } else {
+      label.textContent = `From ${totalCount.toLocaleString()} Quotes`;
+    }
+  }
+  const featured = document.getElementById("featured-area");
+  if (featured) featured.style.display = (currentSearch || currentFilter !== "all") ? "none" : "block";
+  renderQuoteCards(filtered);
+}
+
+function renderQuoteCards(list) {
+  const container = document.getElementById("quotes-list");
+  if (!container) return;
+  if (!list.length) {
+    container.innerHTML = `<div class="no-results">No quotes found.<br/>Try a different search.</div>`;
+    return;
+  }
+  const colors = ["gold", "rose", "sage"];
+  container.innerHTML = list.map((q, i) => {
+    const color = q.color || colors[i % colors.length];
+    const tag   = (q.tags && q.tags[0]) || "wisdom";
+    const isFav = favorites.has(q.id);
+    return `
+      <div class="quote-card ${color}" onclick="openDetail(${q.id})">
+        <span class="quote-mark">"</span>
+        <div class="quote-text">${escapeHtml(q.text)}</div>
+        <div class="quote-footer">
+          <div class="quote-author">— ${escapeHtml(q.author || "Unknown")}</div>
+          <div class="quote-meta">
+            <span class="quote-tag">${tag}</span>
+            <button class="fav-btn ${isFav ? "active" : ""}" onclick="event.stopPropagation(); toggleFav(${q.id}, this)">
+              ${isFav ? "🔖" : "🤍"}
+            </button>
+          </div>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function filterQuotes() {
+  currentSearch = (document.getElementById("home-search")?.value || "").toLowerCase();
+  renderHomeQuotes();
+}
+
+function setChip(el, tag) {
+  document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+  el.classList.add("active");
+  currentFilter = tag;
+  filterQuotes();
+}
+
+function toggleFav(id, btn) {
+  if (favorites.has(id)) {
+    favorites.delete(id);
+    if (btn) { btn.textContent = "🤍"; btn.classList.remove("active"); }
+    showToast("Removed from saves");
+  } else {
+    favorites.add(id);
+    if (btn) { btn.textContent = "🔖"; btn.classList.add("active"); }
+    showToast("✨ Saved to your collection!");
+  }
+}
+
+function renderFavorites() {
+  const body = document.getElementById("fav-body");
+  if (!body) return;
+  const favList = allQuotes.filter(q => favorites.has(q.id));
+  if (!favList.length) {
+    body.innerHTML = `
+      <div class="fav-empty">
+        <div class="fav-empty-icon">🔖</div>
+        <div class="fav-empty-title">Nothing saved yet</div>
+        <div class="fav-empty-sub">Tap 🤍 on any quote to save it here.</div>
+      </div>`;
+    return;
+  }
+  const colors = ["gold", "rose", "sage"];
+  body.innerHTML = `<div class="quotes-list" style="padding:16px 16px 100px;">
+    ${favList.map((q, i) => {
+      const color = q.color || colors[i % colors.length];
+      return `
+        <div class="quote-card ${color}" onclick="openDetail(${q.id})">
+          <span class="quote-mark">"</span>
+          <div class="quote-text">${escapeHtml(q.text)}</div>
+          <div class="quote-footer">
+            <div class="quote-author">— ${escapeHtml(q.author || "Unknown")}</div>
+            <div class="quote-meta">
+              <span class="quote-tag">${(q.tags && q.tags[0]) || "wisdom"}</span>
+              <button class="fav-btn active" onclick="event.stopPropagation(); toggleFav(${q.id}, this); renderFavorites();">🔖</button>
+            </div>
+          </div>
+        </div>`;
+    }).join("")}
+  </div>`;
+}
+
+function openDetail(id) {
+  const q = allQuotes.find(x => x.id === id);
+  if (!q) return;
+  const isFav = favorites.has(q.id);
+  document.getElementById("detail-content").innerHTML = `
+    <span class="detail-quote-mark">"</span>
+    <div class="detail-quote-text">${escapeHtml(q.text)}</div>
+    <div class="detail-divider"></div>
+    <div class="detail-author-name">${escapeHtml(q.author || "Unknown")}</div>
+    ${q.desc ? `<div class="detail-author-desc">${escapeHtml(q.desc)}</div>` : ""}
+    <div class="detail-tags">
+      ${(q.tags || []).map(t =>
+        `<div class="detail-tag" onclick="browseByTag('${t}')">${t.charAt(0).toUpperCase() + t.slice(1)}</div>`
+      ).join("")}
+    </div>
+    <div class="detail-actions">
+      <button class="action-btn primary" id="detail-fav-btn"
+        onclick="toggleFav(${q.id}, this); this.innerHTML = favorites.has(${q.id}) ? '🔖 Saved' : '🤍 Save'">
+        ${isFav ? "🔖 Saved" : "🤍 Save"}
+      </button>
+      <button class="action-btn secondary"
+        onclick="navigator.clipboard?.writeText('${escapeJs(q.text)} — ${escapeJs(q.author || '')}'); showToast('📋 Copied!')">
+        📋 Copy
+      </button>
+    </div>`;
+  showScreen("detail");
+}
+
+function renderAuthors() {
+  const TAG_META = {
+    wisdom:     { icon: "💡", tile: "tile-gold" },
+    love:       { icon: "❤️",  tile: "tile-rose" },
+    growth:     { icon: "🌱", tile: "tile-sage" },
+    courage:    { icon: "⚡", tile: "tile-ink" },
+    resilience: { icon: "🔥", tile: "tile-lavender" },
+    creativity: { icon: "🎨", tile: "tile-lavender" },
+    peace:      { icon: "🕊️", tile: "tile-sky" },
+  };
+  const tagCounts = {};
+  allQuotes.forEach(q => (q.tags || []).forEach(t => { tagCounts[t] = (tagCounts[t] || 0) + 1; }));
+  const subjectGrid = document.getElementById("subject-grid");
+  if (subjectGrid) {
+    subjectGrid.innerHTML = Object.entries(TAG_META).map(([tag, meta]) => `
+      <div class="subject-tile ${meta.tile}" onclick="browseByTag('${tag}')">
+        <span class="subject-tile-icon">${meta.icon}</span>
+        <div class="subject-tile-name">${tag.charAt(0).toUpperCase() + tag.slice(1)}</div>
+        <div class="subject-tile-count">${(tagCounts[tag] || 0).toLocaleString()} quotes</div>
+      </div>`).join("");
+  }
+  const counts = {};
+  allQuotes.forEach(q => { const a = q.author || "Unknown"; counts[a] = (counts[a] || 0) + 1; });
+  const sorted = Object.entries(counts).filter(([n]) => n !== "Unknown").sort((a,b) => b[1]-a[1]).slice(0, 100);
+  const el = document.getElementById("author-list");
+  if (el) {
+    el.innerHTML = sorted.map(([name, count]) => `
+      <div class="author-row" onclick="browseByAuthor('${escapeJs(name)}')">
+        <div class="author-name">${escapeHtml(name)}</div>
+        <div class="author-count">${count.toLocaleString()} quote${count > 1 ? "s" : ""} →</div>
+      </div>`).join("");
+  }
+}
+
+function browseByTag(tag) {
+  switchTab("home");
+  currentFilter = tag;
+  document.getElementById("home-search").value = "";
+  currentSearch = "";
+  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.textContent.toLowerCase() === tag));
+  renderHomeQuotes();
+}
+
+function browseByAuthor(name) {
+  switchTab("home");
+  document.getElementById("home-search").value = name;
+  currentFilter = "all";
+  document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+  document.querySelector(".chip")?.classList.add("active");
+  currentSearch = name.toLowerCase();
+  renderHomeQuotes();
+}
+
+function goBack() { showScreen(prevTab); }
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById("screen-" + id)?.classList.add("active");
+}
+
+function switchTab(tab) {
+  prevTab = tab;
+  showScreen(tab);
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.getElementById("tab-" + tab)?.classList.add("active");
+  if (tab === "favorites") renderFavorites();
+  if (tab === "browse")    renderAuthors();
+}
+
+async function getRecommendations() {
+  const savedQuotes = allQuotes.filter(q => favorites.has(q.id));
+  if (!savedQuotes.length) {
+    document.getElementById("ai-needs-saves").style.display = "block";
+    document.getElementById("ai-btn").style.display = "none";
+    return;
+  }
+  const btn = document.getElementById("ai-btn");
+  btn.disabled = true; btn.innerHTML = "⏳ Thinking…";
+  const statusEl = document.getElementById("ai-status");
+  statusEl.classList.add("visible");
+  document.getElementById("ai-insight").classList.remove("visible");
+  document.getElementById("ai-recs-label").classList.remove("visible");
+  document.getElementById("ai-recs-list").innerHTML = "";
+
+  const savedSummary   = savedQuotes.map(q => `"${q.text}" — ${q.author} [${(q.tags||[]).join(", ")}]`).join("\n");
+  const unsaved        = allQuotes.filter(q => !favorites.has(q.id)).sort(() => Math.random() - 0.5).slice(0, 50);
+  const othersSummary  = unsaved.map(q => `ID:${q.id} | "${q.text}" — ${q.author} [${(q.tags||[]).join(", ")}]`).join("\n");
+
+  const prompt = `You are a thoughtful literary curator for a quotes app called Luminary.
+The user has saved these quotes:
+${savedSummary}
+Here are 50 other quotes available (not yet saved):
+${othersSummary}
+Based on the themes, tone, and authors of the saved quotes, do two things:
+1. Write a 1-2 sentence "taste profile" insight describing what this person seems drawn to.
+2. Recommend exactly 3 quotes from the list above that this person would love, with a brief reason why (1 sentence each).
+Respond ONLY in this exact JSON format:
+{"insight":"...","recommendations":[{"id":1,"reason":"..."},{"id":2,"reason":"..."},{"id":3,"reason":"..."}]}`;
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: "claude-sonnet-4-20250514", max_tokens: 1000, messages: [{ role: "user", content: prompt }] })
+    });
+    const data   = await response.json();
+    const parsed = JSON.parse(data.content.map(b => b.text || "").join("").replace(/```json|```/g, "").trim());
+    document.getElementById("ai-insight-text").textContent = parsed.insight;
+    document.getElementById("ai-insight").classList.add("visible");
+    document.getElementById("ai-recs-label").classList.add("visible");
+    document.getElementById("ai-recs-list").innerHTML = parsed.recommendations.map((rec, i) => {
+      const q = allQuotes.find(x => x.id === rec.id);
+      if (!q) return "";
+      return `
+        <div class="ai-rec-card" style="animation-delay:${i*0.12}s" onclick="openDetail(${q.id})">
+          <div class="ai-rec-why">✦ ${escapeHtml(rec.reason)}</div>
+          <div class="ai-rec-text">"${escapeHtml(q.text)}"</div>
+          <div class="ai-rec-footer">
+            <div class="ai-rec-author">— ${escapeHtml(q.author || "Unknown")}</div>
+            <button class="ai-rec-save" onclick="event.stopPropagation(); toggleFav(${q.id}, this); this.textContent = favorites.has(${q.id}) ? '🔖 Saved' : '+ Save'">
+              ${favorites.has(q.id) ? "🔖 Saved" : "+ Save"}
+            </button>
+          </div>
+        </div>`;
+    }).join("");
+    statusEl.classList.remove("visible");
+    btn.disabled = false; btn.innerHTML = "🔄 Refresh Recommendations";
+  } catch (err) {
+    statusEl.classList.remove("visible");
+    btn.disabled = false; btn.innerHTML = "✨ Generate My Recommendations";
+    showToast("Something went wrong. Try again!");
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+
+function escapeJs(str) {
+  return String(str).replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+}
+
+initQuotes();
+</script>
+</body>
+</html>

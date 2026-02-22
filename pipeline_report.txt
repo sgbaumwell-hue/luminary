@@ -1,0 +1,18 @@
+Raw rows: 499,709
+Columns:  ['quote', 'author', 'category']
+Column mapping: {'text': 'quote', 'author': 'author', 'tags': 'category'}
+
+Pipeline Results:
+  Kept:           100,000
+  Invalid text:   9,795
+  Duplicates:     575
+  Unknown author: 838
+
+Tag distribution:
+  wisdom: 51,836
+  love: 21,360
+  peace: 21,338
+  growth: 20,570
+  creativity: 18,788
+  courage: 7,546
+  resilience: 5,591
